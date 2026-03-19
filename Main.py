@@ -4,89 +4,86 @@ Created on Mon Nov 17 09:45:35 2025
 
 @author: Arthur
 """
-
 from Player import Player
 from random import randint
 from Perso import Perso
-# initialisation des fonction
-def saut_de_page(a):
-    '''
-    Fonction qui ajoute des sauts de page pour une meilleure lisibilite.
-    entrees : a (int) : le nombre de sauts de page à  ajouter
-    sorties : str
-    '''
-    for i in range (a) :
-        print(' ')
 
-def tour (classPlayer1,classPlayer2):
+def saut_de_page(nb_lignes):
+    for i in range(nb_lignes):
+        print("")
 
-    '''
-    Fonction qui gère le tour d'un joueur.
-    Entrees : classPlayer1 (Player) : le joueur qui joue son tour // classPlayer2 (Player) : le joueur adverse
-    Sorties : None
-    '''
-    a=int(input(' Tappez 1 pour acceder au menu des attaques, tapez 2 pour acceder au menu des objets (pas implementé)'))
+
+def tour(player_actif, player_cible):
+    print(player_actif.get_nom(), " a ", player_actif.get_vie(), "PV et a ", player_actif.get_energie(), " énergie(s)")
+    print(player_cible.get_nom(), " a ", player_cible.get_vie(), "PV, et a ", player_cible.get_energie(), " énergie(s)")
     saut_de_page(1)
-    if a==1:
-        # Affiche toutes les attaques 
-        for i in range(len(classPlayer1.get_attaques())):
-            print(i, ' ', classPlayer1.get_attaques()[i])
-        a= int(input('choissiez votre attaque : '))
-        
-    elif a==2: 
-        # afficheras touts les objets (pas implemente)
-      for i in range(len(classPlayer1.objets())):
-          print('rien pour le moment, vous sautez votre tour')
+    print("Tapez 1 pour attaquer, 2 pour accéder aux objets")
+    choix = int(input("> "))
+
+    if choix == 1:
+        print("=== Liste des attaques ===")
+        attaques = player_actif.get_attaques()
+
+        for i, att in enumerate(attaques):
+            print(i, "-", att)
+
+        idx = int(input("Choisissez l'attaque : "))
+        attaque = attaques[idx]
+        if idx == 7:
+            player_actif.blesser(attaque)
+        else : 
+            player_cible.blesser(attaque)
+
+    elif choix == 2:
+        print("Pas d'objet, vous passez le tour.")
     else:
-        print(' Veuillez choisir 1 ou 2. Pour rappel, 1 sert à  attaquer, et 2 sert à  se soigner.')
-        saut_de_page(1)
+        print("Choix invalide.")
 
-# Initialisation des joueurs
-a=input(' Entrez le nom du joueur 1 : ')
-a1=input('Entrez votre élément : ')
-# check si l'élément est valide sinon permet de réesseyer
-preplayer1=Perso(a1)
-while preplayer1.element_valide()==False:
-    print('réesseyer')
-    a1=input('Entrez votre élément : ')
-    preplayer1.set_element(a1)
-joueur1=Player(a,Perso(a1))
+
+# création du joueur 1
+nom1 = input("Nom du joueur 1 : ")
+elem1 = input("Élément du joueur 1 : ")
+
+perso1 = Perso(elem1)
+while not perso1.element_valide():
+    print("Élément invalide, réessayez.")
+    elem1 = input("> ")
+    perso1.set_element(elem1)
+
+joueur1 = Player(nom1, perso1)
 
 saut_de_page(1)
-b=input(' Entrez le nom du joueur 2 : ')
-b1=input('Entrez votre élément : ')
-preplayer1=Perso(b1)
-while preplayer1.element_valide()==False:
-    print('réesseyer')
-    a1=input('Entrez votre élément : A')
-    preplayer1.set_element(b1)
-joueur1=Player(b,Perso(b1))
 
-joueur2=Player(b,Perso(b1))
+# création du joueur 2
+nom2 = input("Nom du joueur 2 : ")
+elem2 = input("Élément du joueur 2 : ")
+
+perso2 = Perso(elem2)
+while not perso2.element_valide():
+    print("Élément invalide, réessayez.")
+    elem2 = input("> ")
+    perso2.set_element(elem2)
+
+joueur2 = Player(nom2, perso2)
+
 saut_de_page(1)
-# choix des persos
-joueur1.set_class(Perso(b1))
-# affichage des informations des joueurs
-print(' Le joueur 1 s\'appelle ',joueur1.get_nom(), '.')
-saut_de_page(1)
-print(joueur1.get_nom(),' a ',(joueur1.get_vie()), ' point de vie.')
-saut_de_page(1)
-print(joueur2.get_nom(),' s\'appelle ',(joueur2.get_nom()),'.')
-saut_de_page(1)
-print(joueur2.get_nom(), ' a ' ,(joueur2.get_vie()), 'point de vie.')
-saut_de_page(1)
-# Début du combat
-debut=randint(0,1)
-# Boucle principale du combat
+
+# Choix du joueur + combat
+tour_actuel = randint(0, 1)
+
 while joueur1.is_alive() and joueur2.is_alive():
-    # Tour du joueur
-	if debut%2==0:
-		print(' C\'est au tour de ',  joueur1.get_nom() , ' de jouer.')
-		print('')
-		tour(joueur1,joueur2)
-	else :
-		print(' C\'est au tour de ', joueur2.get_nom() , ' de jouer.')
-		print('')
-		tour(joueur2,joueur1)
-    # permet le changement de tour et de joueur
-	debut=debut+1
+
+    if tour_actuel % 2 == 0:
+        print("C'est au tour de", joueur1.get_nom())
+        tour(joueur1, joueur2)
+    else:
+        print("C'est au tour de", joueur2.get_nom())
+        tour(joueur2, joueur1)
+
+    tour_actuel += 1
+# fin du jeu 
+print("Fin du combat !")
+if joueur1.is_alive():
+    print(joueur1.get_nom(), "a gagné !")
+else:
+    print(joueur2.get_nom(), "a gagné !")

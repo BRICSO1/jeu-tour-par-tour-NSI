@@ -4,49 +4,51 @@ Created on Mon Nov 17 09:46:19 2025
 
 @author: Arthur
 """
-from Attaque import * 
+from StockAttaque import Stock_Attaque
 
 class Perso:
-    def __init__(self, element="Normal"): # element = 'Normal' valeur par défaut s'il n'y pas de valeur à l'arguement(évite des erreurs)
+    def __init__(self, element="Normal"):
         """
-        Classe personnage 
-        permet de stocker les informations d'un personnage (permet à la classe player du joueur adverse à pouvoir se blesser)
-        :param element: Élément du personnage (ex: Feu, Eau, Terre, Air)
-        :param liste_attaques: Liste des attaques du personnage en fonction de sa classe et de son élément        
+        Objet représentant un personnage (classe du joueur).
         """
-        self.classe=""
-        self.element=element
-        self.liste_attaques=[]
-    def ajout_attaque(self,attaque):
-        """
-        fonction pour ajouter une attaque à la liste des attaques du personnage (plus simple pour la classe Player )
-        entrée : attaque : objet de la classe Attaque
-        sortie : None
-        """
+        self.classe = ""
+        self.element = element
+
+        # Stock_Attaque contient toutes les attaques prédéfinies
+        a = Stock_Attaque()
+
+        # On copie la liste pour éviter de la partager entre tous les personnages
+        self.liste_attaques = list(a.liste_attaque)
+
+
+    def ajout_attaque(self, attaque):
+        """Ajoute une attaque personnalisée au personnage."""
         self.liste_attaques.append(attaque)
-    def element_valide (self):
-        if self.element in ["Feu","Eau","Terre","Air","Glace","Electrique","Normal"]: # liste des elements valides à augmenter si des idées viennent
-            return True
-        return False
-    #getters et setters
+
+
+    def element_valide(self):
+        """Vérifie si l'élément est dans la liste autorisée."""
+        elements_valides = ["Feu", "Eau", "Terre", "Air", "Glace", "Electrique", "Normal"]
+        return self.element in elements_valides
+
+
+    # GETTERS
     def get_classe(self):
         return self.classe
+
     def get_element(self):
         return self.element
+
     def get_liste_attaques(self):
         return self.liste_attaques
-    def set_classe(self,classe):
-        self.classe=classe
-    def set_element(self,element):
-        self.element=element
-    def intialisation(self):
-        """
-        Permet de creer et de stocker les perso perédfinis 
-        """
-        archer=Perso()
-        mage= Perso()
-        return [archer,mage]
-    def attaque(self):
-        if self.liste_attaques==[]:
-            a=attaque()
-            self.liste_attaques.append(a)
+
+
+    # SETTERS
+    def set_classe(self, classe):
+        self.classe = classe
+
+    def set_element(self, element):
+        self.element = element
+
+
+
